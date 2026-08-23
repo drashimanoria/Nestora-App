@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(uuid())
+  name              String
+  email             String   @unique
+  passwordHash      String   @map("password_hash")
+  role              String   @default("RESIDENT")
+  flatNumber        String   @map("flat_number")
+  phone             String?
+  emailVerified     Boolean  @default(false) @map("email_verified")
+  verificationToken String?  @map("verification_token")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  complaints       Complaint[]
+  complaintHistory ComplaintHistory[] @relation("ActorHistory")
+  notices          Notice[]
+  notifications    Notification[]
+
+  @@map("users")
+}
+
+model Complaint {
+  id              String   @id @default(uuid())
+  complaintNumber String   @unique @map("complaint_number")
+  residentId      String   @map("resident_id")
+  title           String
+  category        String
+  description     String
+  status          String   @default("OPEN")
+  priority        String   @default("MEDIUM")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  resolvedAt      DateTime? @map("resolved_at")
+
+  resident    User                  @relation(fields: [residentId], references: [id])
+  history     ComplaintHistory[]
+  attachments ComplaintAttachment[]
+
+  @@index([residentId])
+  @@index([status, priority])
+  @@index([category])
+  @@index([createdAt])
+  @@map("complaints")
+}
+
+model ComplaintHistory {
+  id          String    @id @default(uuid())
+  complaintId String    @map("complaint_id")
+  actorId     String    @map("actor_id")
+  action      String
+  oldStatus   String?   @map("old_status")
+  newStatus   String?   @map("new_status")
+  oldPriority String?   @map("old_priority")
+  newPriority String?   @map("new_priority")
+  note        String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  complaint Complaint @relation(fields: [complaintId], references: [id])
+  actor     User      @relation("ActorHistory", fields: [actorId], references: [id])
+
+  @@index([complaintId])
+  @@map("complaint_history")
+}
+
+model ComplaintAttachment {
+  id          String   @id @default(uuid())
+  complaintId String   @map("complaint_id")
+  fileUrl     String   @map("file_url")
+  filename    String
+  fileSize    Int      @map("file_size")
+  mimeType    String   @map("mime_type")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  complaint Complaint @relation(fields: [complaintId], references: [id])
+
+  @@index([complaintId])
+  @@map("complaint_attachments")
+}
+
+model Notice {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  authorId    String   @map("author_id")
+  isImportant Boolean  @default(false) @map("is_important")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  author User @relation(fields: [authorId], references: [id])
+
+  @@index([isImportant, createdAt])
+  @@map("notices")
+}
+
+model Notification {
+  id                 String   @id @default(uuid())
+  recipientId        String   @map("recipient_id")
+  type               String
+  title              String
+  message            String
+  isRead             Boolean  @default(false) @map("is_read")
+  relatedComplaintId String?  @map("related_complaint_id")
+  relatedNoticeId    String?  @map("related_notice_id")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  recipient User @relation(fields: [recipientId], references: [id])
+
+  @@index([recipientId, isRead])
+  @@map("notifications")
+}
+
+model SystemSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}

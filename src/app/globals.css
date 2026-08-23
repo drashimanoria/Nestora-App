@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Dark theme (default) */
+html.dark {
+  --bg: #0a0a12;
+  --surface: #12121e;
+  --card: #1a1a2e;
+  --border: #2a2a4a;
+  --hover: #22223a;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #6c5ce7;
+  --accent-light: #a29bfe;
+  --sea: #00b4d8;
+  --glow: #7c3aed;
+  --positive: #00d68f;
+  --warning: #fbbf24;
+  --danger: #f87171;
+}
+
+/* Light theme */
+html.light {
+  --bg: #faf8f6;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --border: #f0e6e0;
+  --hover: #fdf2f0;
+  --text: #2d2d3a;
+  --muted: #7a7a8a;
+  --accent: #d4748a;
+  --accent-light: #e8a0b2;
+  --sea: #7ebdc3;
+  --glow: #c9839a;
+  --positive: #4caf7d;
+  --warning: #e0a830;
+  --danger: #d45a5a;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button { cursor: pointer; border: none; background: none; }
+input, textarea, select { font-family: inherit; }
+
+/* Gradient accent line for dark mode */
+.dark .accent-line {
+  background: linear-gradient(90deg, #6c5ce7, #00b4d8, #6c5ce7);
+  height: 2px;
+}
+
+/* Subtle glow effect for cards in dark mode */
+.dark .card-glow {
+  box-shadow: 0 0 0 1px rgba(108, 92, 231, 0.1), 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.light .card-glow {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+/* Animated gradient border for dark mode focus */
+.dark .gradient-border {
+  position: relative;
+}
+.dark .gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #6c5ce7, #00b4d8);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.dark .gradient-border:focus-within::before {
+  opacity: 1;
+}
